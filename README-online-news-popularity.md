@@ -17,7 +17,7 @@ Editoria, dia da semana, tamanho do texto, tom ou subjetividade: o que diferenci
 
 A análise considera dois grupos de variáveis: o **contexto de publicação** (editoria e dia da semana) e o **conteúdo do corpo do artigo** (tamanho do texto, sentimento, subjetividade, imagens e vídeos). As variáveis do **título** (`n_tokens_title`, `title_sentiment_polarity` e `title_subjectivity`) ficaram de fora.
 
-O recorte parte de uma premissa: como a variável-alvo é `shares`, supõe-se que quem compartilha leu o texto, e por isso o foco recai sobre o conteúdo. A premissa é uma simplificação, porque parte das pessoas compartilha um link a partir do título, sem abrir o artigo. Assim, as variáveis do título podem estar relacionadas aos compartilhamentos e não foram avaliadas. As colunas permanecem na view `vw_clean_data` para uma análise futura.
+O recorte parte de uma premissa: como a variável-alvo é `shares`, supõe-se que quem compartilha leu o texto, e por isso o foco recai sobre o conteúdo. 
 
 ## Estrutura do repositório
 
@@ -363,7 +363,7 @@ UNION ALL SELECT 'Tamanho do texto', tokens       FROM resultado;
 
 Todas as associações são fracas: a maior (subjetividade, 0,129) explica menos de 2% da variação nos postos de `shares`. A ordem é coerente com as análises por faixas: a subjetividade lidera, o tom do texto e as imagens têm peso parecido, os vídeos pesam menos, e o tamanho do texto praticamente não tem relação com os compartilhamentos. A correlação não controla a editoria, e a associação da subjetividade diminuiu quando a comparação foi feita dentro de cada editoria.
 
-**Por que o gráfico está no painel.** As comparações por faixas mostram diferenças relevantes entre grupos (por exemplo, +36% de mediana no fim de semana e +23% entre os terços mais factual e mais opinativo). A correlação dá a dimensão dessas diferenças diante da variação total entre os artigos: nenhuma variável de conteúdo, isoladamente, explica bem os compartilhamentos (de 0,02 a 0,13). O resultado funciona como uma calibração para a leitura dos demais gráficos e indica que o desempenho de um artigo pode depender de fatores ausentes do dataset, como a divulgação nas redes. O eixo foi fixado de 0 a 1 de propósito, para que o tamanho das barras corresponda à força real da associação.
+**Por que o gráfico está no painel.** As comparações por faixas mostram diferenças relevantes entre grupos (por exemplo, +36% de mediana no fim de semana e +23% entre os terços mais factual e mais opinativo). A correlação dá a dimensão dessas diferenças diante da variação total entre os artigos: nenhuma variável de conteúdo, isoladamente, explica bem os compartilhamentos (de 0,02 a 0,13). O resultado funciona como uma calibração para a leitura dos demais gráficos e indica que o desempenho de um artigo pode depender de fatores ausentes do dataset, como a divulgação nas redes. O eixo foi fixado de 0 a 1 propositalmente, para que o tamanho das barras corresponda à força real da associação.
 
 ### Tom do texto (`global_sentiment_polarity`)
 
@@ -388,7 +388,7 @@ Em seis das sete editorias o terço mais opinativo tem mediana igual ou maior qu
 ### Resumo
 
 - O que mais separa os artigos é a **editoria**.
-- O **fim de semana** aparece associado a mais compartilhamentos nas sete editorias (mediana de 11% a 85% maior), então o efeito não se explica só pela editoria.
+- O **fim de semana** aparece associado a mais compartilhamentos nas sete editorias (mediana de 11% a 85% maior).
 - A **subjetividade** também aparece associada a mais compartilhamentos, mas perde força quando a comparação é feita dentro de cada editoria.
 - Na correlação de Spearman com `shares`, **nenhuma variável de conteúdo tem associação forte** (de 0,02 a 0,13). O tamanho do texto não mostra associação clara, e o tom do texto, as imagens e os vídeos têm associações fracas.
 
@@ -399,17 +399,4 @@ Em seis das sete editorias o terço mais opinativo tem mediana igual ou maior qu
 - O efeito do fim de semana não foi controlado por outras variáveis além da editoria, como o tempo desde a publicação (`timedelta`): artigos mais antigos tiveram mais tempo para acumular compartilhamentos.
 - Os 6.134 artigos `Other` são artigos que não estão nas seis editorias do dataset. As colunas disponíveis não permitem identificar o que são.
 - As variáveis `num_hrefs`, `num_self_hrefs` e `num_keywords` não foram analisadas.
-- As correlações de Spearman medem a associação entre pares de variáveis e não controlam o efeito da editoria.
 - Sentimento e subjetividade são notas calculadas automaticamente a partir das palavras do texto, e podem errar em ironia, contexto e jargão.
-- Algumas comparações dentro de editorias usam grupos de 500 a 4.300 artigos, e diferenças de 100 compartilhamentos são fracas.
-
-## Como reproduzir
-
-1. Baixar o CSV na página do UCI e importar para o PostgreSQL com o nome `onlinenewspopularity` (foi utilizado o DBeaver).
-2. Executar os scripts da pasta `sql/` na ordem numérica.
-
-## Próximos passos
-
-- Comparar os 10% de artigos mais compartilhados com os demais (editoria, dia da publicação, subjetividade) e calcular a correlação de cada variável numérica com `shares` (correlação de Spearman, por causa da cauda longa).
-- Verificar se o efeito do fim de semana se mantém ao controlar pelo tempo desde a publicação (`timedelta`).
-- Avaliar as variáveis do título (tamanho, sentimento e subjetividade), deixadas de fora do escopo atual.
